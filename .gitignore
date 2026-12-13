@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+ffmpeg.exe
+ffmpeg.zip
+ffmpeg_tmp/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+*.spec
+# ملفات الصوت والتقارير الناتجة
+*_clean.*
+*_removed_labels.txt
+*_report.json
+report.json
