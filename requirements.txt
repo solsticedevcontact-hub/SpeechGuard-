@@ -2,5 +2,5 @@ numpy>=1.24
 scipy>=1.10
 # موصى بيها (بتتحمّل تلقائياً مع نسخة الـ EXE):
 soundfile>=0.12            # FLAC و WAV 24-bit
-webrtcvad-wheels>=2.0.10   # كشف كلام أدق
+webrtcvad-wheels>=2.0.14.post1   # كشف كلام أدق
 tkinterdnd2>=0.3           # سحب وإفلات الملفات في الواجهة
