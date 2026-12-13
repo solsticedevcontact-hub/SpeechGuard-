@@ -1,5 +1,5 @@
 numpy>=1.24
-scipy>=1.10
+scipy>=1.18.1
 # موصى بيها (بتتحمّل تلقائياً مع نسخة الـ EXE):
 soundfile>=0.12            # FLAC و WAV 24-bit
 webrtcvad-wheels>=2.0.10   # كشف كلام أدق
