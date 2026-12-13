@@ -1,4 +1,4 @@
-numpy>=1.24
+numpy>=2.5.5
 scipy>=1.10
 # موصى بيها (بتتحمّل تلقائياً مع نسخة الـ EXE):
 soundfile>=0.12            # FLAC و WAV 24-bit
