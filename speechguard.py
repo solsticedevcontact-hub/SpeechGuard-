@@ -22,7 +22,21 @@ import dataclasses
 import os
 import sys
 
-import sg_engine as eng
+
+
+def _force_utf8_console() -> None:
+    """يمنع UnicodeEncodeError على ويندوز (cp1252) في GitHub Actions أو أي terminal قديم.
+    لازم يتنفذ قبل أي print (عربي / إيموجي)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+_force_utf8_console()
+
+import sg_engine as eng  # noqa: E402  (بعد ضبط الـ encoding عمدًا)
 
 
 def build_parser() -> argparse.ArgumentParser:
