@@ -87,3 +87,16 @@ def test_no_speech_returns_untouched():
     x = np.zeros((SR * 2, 1), np.float32) + 1e-5 * np.random.default_rng(0).standard_normal((SR * 2, 1)).astype(np.float32)
     a = eng.analyze(x, SR, eng.Params(use_webrtc=False))
     assert a.removals == [] or a.warnings
+
+
+def test_max_cut_preset_leaves_tiny_pause_and_cuts_more():
+    x, sr, truth = eng._synth()
+    base_p = eng.params_from_preset(eng.DEFAULT_PRESET)
+    max_p = eng.params_from_preset("قص أقصى (وقفة بسيطة جداً)")
+    _, r0 = eng.process_audio(x, sr, base_p)
+    _, r1 = eng.process_audio(x, sr, max_p)
+    assert r1["new_sec"] < r0["new_sec"]
+    assert max_p.pause_max_ms <= 120
+    for a, b in r1["removed_regions_sec"]:
+        for s, e in truth:
+            assert min(b, e) - max(a, s) <= 0.001

@@ -38,6 +38,7 @@
 | يوتيوب سريع | مقاطع سريعة الإيقاع | 0.25 ث | 0.13 – 0.3 ث |
 | بودكاست طبيعي | حوارات بإيقاع مريح | 0.45 ث | 0.3 – 0.7 ث |
 | حذر جداً | إلقاء بطيء أو تلاوة | 0.6 ث | 0.4 – 0.9 ث |
+| **قص أقصى** | أقصى اختصار، وقفة صغيرة جداً | 0.15 ث | 0.10 – 0.12 ث |
 | تنضيف فقط | تحسين الصوت بلا قص | — | — |
 
 ## كيف يعمل (خط المعالجة)
@@ -56,7 +57,9 @@ pip install -r requirements.txt
 python speechguard.py                              # الواجهة
 python speechguard.py in.wav -o out.wav            # ملف واحد
 python speechguard.py a.mp3 b.wav --outdir out --labels auto --report auto
-python speechguard.py in.mp4 --video               # يقص الفيديو كمان (GPU تلقائي، --no-gpu لإيقافه)
+python speechguard.py in.mp4                       # فيديو يدخل = فيديو MP4 يطلع (GPU تلقائي، --no-gpu لإيقافه)
+python speechguard.py in.mp4 --max-cut            # قص أقصى بوقفة بسيطة جداً
+python speechguard.py in.mp4 --no-video / --keep-audio
 python speechguard.py in.wav --preset "بودكاست طبيعي" --pause-min-ms 250
 python speechguard.py in.wav --dry-run             # تحليل بس
 python speechguard.py --selftest                   # اختبار ذاتي (بما فيه تزامن الفيديو)

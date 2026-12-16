@@ -172,7 +172,8 @@ class App:
         self.outdir = tk.StringVar(value="")
         self.want_labels = tk.BooleanVar(value=True)
         self.want_report = tk.BooleanVar(value=False)
-        self.want_video = tk.BooleanVar(value=False)
+        self.want_video = tk.BooleanVar(value=True)
+        self.want_audio_too = tk.BooleanVar(value=False)
         self.want_gpu = tk.BooleanVar(value=True)
         self.adv: Dict[str, tk.StringVar] = {
             k: tk.StringVar(value=str(v)) for k, v in dict(
@@ -385,7 +386,8 @@ class App:
         c = self.card(t, "ملفات إضافية")
         ttk.Checkbutton(c, text="ملف Labels لـ Audacity (أماكن القص)", variable=self.want_labels).pack(anchor="e", padx=12, pady=3)
         ttk.Checkbutton(c, text="تقرير JSON مفصّل", variable=self.want_report).pack(anchor="e", padx=12, pady=3)
-        ttk.Checkbutton(c, text="🎬 لو الملف فيديو: اقصه كمان بنفس الأماكن (MP4)", variable=self.want_video).pack(anchor="e", padx=12, pady=(3, 10))
+        ttk.Checkbutton(c, text="🎬 لو الملف فيديو: اطلع فيديو MP4 مقصوص (بدل ملف صوت)", variable=self.want_video).pack(anchor="e", padx=12, pady=(3, 3))
+        ttk.Checkbutton(c, text="🎧 احفظ ملف الصوت المعالج كمان مع الفيديو", variable=self.want_audio_too).pack(anchor="e", padx=12, pady=(3, 10))
         ttk.Checkbutton(c, text="⚡ تسريع بكرت الشاشة لو متاح (NVIDIA / Intel / AMD)", variable=self.want_gpu).pack(anchor="e", padx=12, pady=3)
         ttk.Label(c, text="الفيديو بيتقص على حدود الفريمات: مفيش فريم بيضيع والصوت متزامن.", style="Muted.TLabel").pack(anchor="e", padx=12, pady=(0, 8))
 
@@ -427,7 +429,9 @@ class App:
             do_normalize=(mode != "off"), target_db=val if mode == "rms" else -18.0,
             target_lufs=val if mode == "lufs" else None,
             comp_threshold_db=f("comp_threshold_db"), comp_ratio=f("comp_ratio"),
-            ceiling_db=f("ceiling_db"), safe_speech_mode=self.safe.get())
+            ceiling_db=f("ceiling_db"), safe_speech_mode=self.safe.get(),
+            lead_keep_ms=base.lead_keep_ms, tail_keep_ms=base.tail_keep_ms,
+            pause_full_ms=base.pause_full_ms)
 
     def _load_settings(self) -> bool:
         try:
@@ -438,7 +442,8 @@ class App:
         simple = dict(preset=self.preset, cut=self.cut, sens=self.sens, nr=self.nr, pause=self.pause,
                       loud=self.loud, presence=self.presence, safe=self.safe, fmt=self.fmt,
                       outmode=self.outmode, outdir=self.outdir, want_labels=self.want_labels,
-                      want_report=self.want_report, want_video=self.want_video, want_gpu=self.want_gpu)
+                      want_report=self.want_report, want_video=self.want_video, want_gpu=self.want_gpu,
+                      want_audio_too=self.want_audio_too)
         for k, v in simple.items():
             if k in s:
                 try:
@@ -454,7 +459,7 @@ class App:
         try:
             data = {k: getattr(self, k).get() for k in (
                 "preset", "cut", "sens", "nr", "pause", "loud", "presence", "safe", "fmt",
-                "outmode", "outdir", "want_labels", "want_report", "want_video", "want_gpu")}
+                "outmode", "outdir", "want_labels", "want_report", "want_video", "want_gpu", "want_audio_too")}
             data["adv"] = {k: v.get() for k, v in self.adv.items()}
             with open(SETTINGS_PATH, "w", encoding="utf-8") as fh:
                 json.dump(data, fh, ensure_ascii=False, indent=1)
@@ -608,7 +613,7 @@ class App:
         paths = [self.selected_path()] if mode == "analyze" else list(self.paths)
         ext, bits = FORMATS.get(self.fmt.get(), (".wav", 24))
         opts = dict(ext=ext, bits=bits, mode_dir=self.outmode.get(), dir=self.outdir.get().strip(),
-                    labels=self.want_labels.get(), report=self.want_report.get(), video=self.want_video.get(), gpu=self.want_gpu.get())
+                    labels=self.want_labels.get(), report=self.want_report.get(), video=self.want_video.get(), audio_too=self.want_audio_too.get(), gpu=self.want_gpu.get())
         if opts["mode_dir"] == "custom" and not os.path.isdir(opts["dir"]):
             messagebox.showwarning("تنبيه", "اختار مجلد حفظ صحيح الأول.")
             return
@@ -659,10 +664,15 @@ class App:
                         continue
                     y, rep = eng.render(a, lambda m: q.put(("log", m)), scale, self.cancel)
                     out_dir = opts["dir"] if opts["mode_dir"] == "custom" else os.path.dirname(os.path.abspath(path))
-                    out = eng.default_output_path(path, out_dir, opts["ext"])
-                    eng.write_audio(out, y, sr, opts["bits"])
-                    q.put(("log", f"✅ اتحفظ: {out}"))
+                    as_video = is_video and opts["video"]
+                    out = eng.default_output_path(path, out_dir, ".mp4" if as_video else opts["ext"])
                     base = os.path.splitext(out)[0]
+                    if not as_video:
+                        eng.write_audio(out, y, sr, opts["bits"])
+                        q.put(("log", f"✅ اتحفظ: {out}"))
+                    elif opts["audio_too"]:
+                        eng.write_audio(base + opts["ext"], y, sr, opts["bits"])
+                        q.put(("log", f"✅ صوت اتحفظ: {base + opts['ext']}"))
                     if opts["labels"]:
                         eng.write_labels(base + "_removed_labels.txt", rep["removed_regions_sec"])
                     if opts["report"]:

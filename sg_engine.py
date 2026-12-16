@@ -156,6 +156,10 @@ PRESETS: Dict[str, Dict] = {
                                           pad_before_ms=70, pad_after_ms=100,
                                           noise_reduction_strength=0.2, thresh_offset_db=-2.0,
                                           target_lufs=-18.0),
+    "قص أقصى (وقفة بسيطة جداً)": dict(min_silence_ms=150, pause_min_ms=100, pause_max_ms=120,
+                                      pad_before_ms=35, pad_after_ms=50, lead_keep_ms=60,
+                                      tail_keep_ms=150, noise_reduction_strength=0.4,
+                                      target_lufs=-16.0),
     "تنضيف فقط (من غير قص)": dict(cut_silence=False, noise_reduction_strength=0.45,
                                   target_lufs=-16.0, presence_db=1.0),
 }

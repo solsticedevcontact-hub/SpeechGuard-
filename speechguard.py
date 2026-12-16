@@ -54,7 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--bits", type=int, choices=(16, 24, 32), default=24)
     ap.add_argument("--labels", help="ملف Labels لـ Audacity (لملف واحد) أو 'auto' للـ Batch")
     ap.add_argument("--report", help="تقرير JSON (لملف واحد) أو 'auto' للـ Batch")
-    ap.add_argument("--video", action="store_true", help="لو المدخل فيديو: يقصه كمان (MP4)")
+    ap.add_argument("--video", action="store_true", help="(افتراضي دلوقتي) لو المدخل فيديو يطلع فيديو MP4")
+    ap.add_argument("--no-video", action="store_true", help="لو المدخل فيديو: اطلع صوت بس (WAV) بدل الفيديو")
+    ap.add_argument("--keep-audio", action="store_true", help="لو المدخل فيديو: احفظ ملف الصوت المعالج كمان")
+    ap.add_argument("--max-cut", action="store_true", help="اختصار لنمط «قص أقصى (وقفة بسيطة جداً)»")
     ap.add_argument("--no-gpu", action="store_true", help="تعطيل تسريع كرت الشاشة في قص الفيديو")
     ap.add_argument("--dry-run", action="store_true", help="تحليل بس من غير حفظ")
     ap.add_argument("--gui", action="store_true")
@@ -76,6 +79,8 @@ def main(argv=None) -> int:
         run_gui()
         return 0
 
+    if a.max_cut:
+        a.preset = "قص أقصى (وقفة بسيطة جداً)"
     if a.preset not in eng.PRESETS:
         print(f"preset مش معروف: {a.preset}\nالمتاح: {', '.join(eng.PRESETS)}", file=sys.stderr)
         return 2
@@ -101,11 +106,17 @@ def main(argv=None) -> int:
     for i, inp in enumerate(a.inputs, 1):
         print(f"━━ [{i}/{len(a.inputs)}] {inp}")
         base_dir = a.outdir or os.path.dirname(os.path.abspath(inp))
-        out = a.output or eng.default_output_path(inp, base_dir, ".wav")
-        stem = os.path.splitext(out)[0]
+        is_vid = inp.lower().endswith(eng.VIDEO_EXTS) and not a.no_video
+        if is_vid:                                   # فيديو دخل -> فيديو يطلع
+            video_out = a.output or eng.default_output_path(inp, base_dir, ".mp4")
+            stem = os.path.splitext(video_out)[0]
+            out = (stem + ".wav") if a.keep_audio else None
+        else:
+            video_out = None
+            out = a.output or eng.default_output_path(inp, base_dir, ".wav")
+            stem = os.path.splitext(out)[0]
         labels = (stem + "_removed_labels.txt") if a.labels == "auto" else a.labels
         report = (stem + "_report.json") if a.report == "auto" else a.report
-        video_out = (stem + ".mp4") if (a.video and inp.lower().endswith(eng.VIDEO_EXTS)) else None
         try:
             if a.outdir:
                 os.makedirs(a.outdir, exist_ok=True)
