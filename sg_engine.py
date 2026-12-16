@@ -1004,6 +1004,28 @@ def _select_chain(removed_frames: List[Tuple[int, int]], fps: float, per: int = 
     return ",".join(parts)
 
 
+def _valid_video(ff: str, path: str, expect_sec: float) -> bool:
+    """بيتأكد إن الملف فيه صورة وصوت ومدته معقولة (مش ملف فاضي/تالف)."""
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) < 2048:
+            return False
+        r = _run([ff, "-hide_banner", "-i", path], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=30)
+        txt = r.stderr.decode("utf-8", "ignore")
+        if not re.search(r"Stream #\S+.*Video:", txt) or not re.search(r"Stream #\S+.*Audio:", txt):
+            return False
+        m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", txt)
+        if m:
+            dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+            if dur < 0.5 * expect_sec:
+                return False
+        # فك أول فريمات فعلياً عشان نتأكد إن الصورة بتتقرا
+        r = _run([ff, "-v", "error", "-i", path, "-map", "0:v:0", "-frames:v", "5", "-f", "null", "-"],
+                 stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60)
+        return r.returncode == 0 and not r.stderr.strip()
+    except Exception:
+        return False
+
+
 def cut_video(inp: str, removed_sec, y: np.ndarray, sr: int, out: str, fps: Optional[float] = None,
               log: Callable[[str], None] = _noop, cancel: Optional[threading.Event] = None,
               progress: Callable[[float, str], None] = _noop, gpu: bool = True):
@@ -1026,6 +1048,13 @@ def cut_video(inp: str, removed_sec, y: np.ndarray, sr: int, out: str, fps: Opti
         chain += "," + _select_chain(rem, fps)
     chain += f",setpts=N/(({fe})*TB),format=yuv420p"
     total = len(y) / sr
+    tmp_out = os.path.splitext(out)[0] + ".part.mp4"       # بنكتب في ملف مؤقت ونسمّيه بعد ما نتأكد إنه سليم
+
+    def _rm(f):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
     with tempfile.TemporaryDirectory() as td:
         wav = os.path.join(td, "a.wav")
         _write_wav(wav, np.clip(y, -1, 1), sr, 24)
@@ -1039,7 +1068,7 @@ def cut_video(inp: str, removed_sec, y: np.ndarray, sr: int, out: str, fps: Opti
                 fopt = ["-/filter_complex", script] if new_syntax else ["-filter_complex_script", script]
                 cmd = [ff, "-y", "-v", "error", "-progress", "pipe:1", "-nostats", *dec, "-i", inp, "-i", wav,
                        *fopt, "-map", "[outv]", "-map", "1:a", *enc, "-r", fe,
-                       "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out]
+                       "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", tmp_out]
                 proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True, encoding="utf-8", errors="ignore", **_sp_kwargs())
                 tail: List[str] = []
@@ -1057,12 +1086,20 @@ def cut_video(inp: str, removed_sec, y: np.ndarray, sr: int, out: str, fps: Opti
                         tail = tail[-6:]
                 proc.wait()
                 if proc.returncode == 0:
-                    log(f"✅ فيديو اتحفظ: {out}")
-                    return
+                    if _valid_video(ff, tmp_out, total):
+                        os.replace(tmp_out, out)
+                        log(f"✅ فيديو اتحفظ: {out}")
+                        return
+                    err = f"الملف الناتج من {name} طلع تالف (من غير صورة/صوت)"
+                    log(f"⚠️ {err} — بجرّب طريقة تانية ...")
+                    _rm(tmp_out)
+                    break                                   # جرّب الـ encoder اللي بعده (x264 CPU)
+                _rm(tmp_out)
                 err = "\n".join(tail)
                 if new_syntax and re.search(r"Unrecognized option|Option not found|Unknown option", err, re.I):
                     continue                                # جرّب الصيغة القديمة
                 break                                       # جرّب الـ encoder اللي بعده
+        _rm(tmp_out)
         raise RuntimeError("ffmpeg فشل في قص الفيديو: " + err[-300:])
 
 
