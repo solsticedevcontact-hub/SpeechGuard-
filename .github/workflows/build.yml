@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write            # لازم لرفع الـ EXE في صفحة Releases
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   build:
     runs-on: windows-latest

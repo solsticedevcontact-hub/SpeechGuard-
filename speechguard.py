@@ -65,7 +65,17 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _force_utf8() -> None:
+    """ويندوز (والـ CI) أحياناً بيستخدم cp1252 فالإيموجي والعربي يعملوا UnicodeEncodeError."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
 def main(argv=None) -> int:
+    _force_utf8()
     a = build_parser().parse_args(argv)
 
     if a.list_presets:
