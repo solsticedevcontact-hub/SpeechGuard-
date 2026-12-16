@@ -444,6 +444,8 @@ class App:
                       outmode=self.outmode, outdir=self.outdir, want_labels=self.want_labels,
                       want_report=self.want_report, want_video=self.want_video, want_gpu=self.want_gpu,
                       want_audio_too=self.want_audio_too)
+        if s.get("v", 1) < 2:                 # إعدادات قديمة: خيار الفيديو كان مقفول افتراضياً، نتجاهله
+            simple.pop("want_video", None)
         for k, v in simple.items():
             if k in s:
                 try:
@@ -460,6 +462,7 @@ class App:
             data = {k: getattr(self, k).get() for k in (
                 "preset", "cut", "sens", "nr", "pause", "loud", "presence", "safe", "fmt",
                 "outmode", "outdir", "want_labels", "want_report", "want_video", "want_gpu", "want_audio_too")}
+            data["v"] = 2
             data["adv"] = {k: v.get() for k, v in self.adv.items()}
             with open(SETTINGS_PATH, "w", encoding="utf-8") as fh:
                 json.dump(data, fh, ensure_ascii=False, indent=1)
