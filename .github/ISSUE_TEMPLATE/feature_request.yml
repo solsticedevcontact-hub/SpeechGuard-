@@ -1,0 +1,10 @@
+name: 💡 اقتراح ميزة
+description: عندك فكرة تحسّن البرنامج؟
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: الفكرة
+      description: إيه المشكلة اللي بتحلها؟ وإزاي تتخيل الحل؟
+    validations: { required: true }

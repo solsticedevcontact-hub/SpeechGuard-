@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حارس الكلام | SpeechGuard — اقصّر الصمت ولا تقطع الكلام</title>
+<meta name="description" content="برنامج مجاني مفتوح المصدر لويندوز يحذف الفراغات الزائدة من تسجيلاتك الصوتية والمرئية ويحسّن جودة الصوت، مع الإبقاء على وقفات طبيعية بين الجمل. مصمم بعناية للغة العربية.">
+<meta property="og:title" content="حارس الكلام | SpeechGuard">
+<meta property="og:description" content="اقصّر الصمت. لا تقطع الكلام. برنامج مجاني لويندوز.">
+<meta property="og:image" content="logo.png">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#111830;--card:#18213a;--line:#26324f;--fg:#e8eef9;--muted:#9aa7c2;--acc:#22d3ee;--acc2:#0e7490;--amber:#fbbf24;--bad:#f87171;--ok:#34d399;--glow:rgba(34,211,238,.16)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f8fc;--panel:#fff;--card:#fff;--line:#dbe4f0;--fg:#0f1a2e;--muted:#55627c;--acc:#0891b2;--acc2:#0e7490;--amber:#d97706;--glow:rgba(8,145,178,.12)}}
+:root[data-theme=light]{--bg:#f5f8fc;--panel:#fff;--card:#fff;--line:#dbe4f0;--fg:#0f1a2e;--muted:#55627c;--acc:#0891b2;--acc2:#0e7490;--amber:#d97706;--glow:rgba(8,145,178,.12)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--fg);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;line-height:1.8;font-size:17px;overflow-x:hidden}
+a{color:var(--acc);text-decoration:none}
+.wrap{width:min(1120px,92%);margin-inline:auto}
+section{padding:84px 0}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.3;margin-bottom:10px}
+.lead{color:var(--muted);max-width:640px;margin-bottom:38px}
+.tag{display:inline-block;color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.5px;margin-bottom:8px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--fg);font-size:18px}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav .links{display:flex;gap:20px;margin-inline-start:auto;font-size:15px}
+nav .links a{color:var(--muted)}nav .links a:hover{color:var(--fg)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:12px;font-weight:700;font-family:inherit;font-size:16px;border:1px solid var(--line);color:var(--fg);background:var(--card);cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#38bdf8);color:#03141c;border:0;box-shadow:0 10px 30px -10px var(--acc)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:8px 16px;font-size:14px}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-inline-start:auto}}
+/* hero */
+.hero{padding:72px 0 56px;text-align:center;position:relative;background:radial-gradient(60% 55% at 50% 0,var(--glow),transparent 70%)}
+.hero img.logo{width:104px;height:104px;border-radius:26px;box-shadow:0 20px 60px -15px var(--acc);margin-bottom:22px}
+.hero h1{font-size:clamp(38px,7vw,68px);font-weight:800;line-height:1.15}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{max-width:690px;margin:18px auto 30px;color:var(--muted);font-size:19px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.meta{margin-top:18px;color:var(--muted);font-size:14px}
+#ver{color:var(--acc)}
+.wavebar{display:flex;align-items:center;justify-content:center;gap:5px;height:64px;margin:40px auto 0}
+.wavebar i{width:6px;border-radius:4px;background:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+.wavebar i.g{background:var(--line);height:6px!important;animation:none;width:6px}
+@keyframes pulse{50%{transform:scaleY(.35)}}
+@media(prefers-reduced-motion:reduce){.wavebar i{animation:none}}
+/* demo */
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:#03141c;border-color:var(--acc);font-weight:700}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.row{display:flex;align-items:center;gap:12px;margin:10px 0}
+.row label{width:48px;font-size:14px;color:var(--muted);font-weight:700}
+.track{flex:1;display:flex;height:54px;direction:rtl}
+.seg{height:100%;transition:width .7s cubic-bezier(.3,.8,.3,1);border-radius:6px;margin-inline-start:2px;min-width:2px}
+.seg.s{background:repeating-linear-gradient(90deg,var(--acc) 0 3px,transparent 3px 6px);background-color:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid var(--acc)}
+.seg.g{background:var(--card);border:1px dashed var(--line)}
+.seg.k{background:color-mix(in srgb,var(--amber) 22%,transparent);border:1px solid var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800}.stat small{color:var(--muted);font-size:13px}
+.stat.hi b{color:var(--ok)}
+.note{margin-top:18px;color:var(--muted);font-size:15px;border-inline-start:3px solid var(--amber);padding-inline-start:14px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;transition:.25s}
+.card:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 18px 40px -22px var(--acc)}
+.card .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--glow);font-size:22px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:6px}.card p{color:var(--muted);font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;counter-reset:s}
+.step{position:relative;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;inset-inline-start:22px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#03141c;font-weight:800;display:grid;place-items:center}
+.step h3{margin-bottom:6px}.step p{color:var(--muted);font-size:15.5px}
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:14px 18px;text-align:right;border-bottom:1px solid var(--line);font-size:15.5px}
+th{color:var(--muted);font-weight:700;font-size:14px;background:var(--card)}tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}.rec{color:var(--acc)}
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;transition:.2s}
+details[open]{border-color:var(--acc)}
+summary{cursor:pointer;padding:16px 22px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1}details[open] summary::after{content:"−"}
+details div{padding:0 22px 18px;color:var(--muted);font-size:16px}
+details code,.guide code{background:var(--card);padding:1px 8px;border-radius:6px;font-size:14px;direction:ltr;unicode-bidi:embed}
+pre{direction:ltr;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.7;margin:12px 0}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.guide{grid-template-columns:1fr}}
+.guide .card ul{padding-inline-start:20px;color:var(--muted);font-size:15.5px}.guide li{margin:4px 0}
+.cta-end{text-align:center;background:linear-gradient(135deg,var(--glow),transparent);border:1px solid var(--line);border-radius:26px;padding:58px 24px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer a{color:var(--muted)}footer a:hover{color:var(--acc)}
+.warnbox{background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:14px;padding:16px 20px;color:var(--fg);font-size:15.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.png" alt="">حارس الكلام</a>
+  <div class="links"><a href="#demo">جرّب</a><a href="#features">المزايا</a><a href="#how">كيف يعمل</a><a href="#presets">الأنماط</a><a href="#guide">التعليمات</a><a href="#faq">أسئلة شائعة</a></div>
+  <a class="btn pri sm" data-dl href="#">⬇ تحميل</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <img class="logo" src="logo.png" alt="شعار حارس الكلام">
+  <h1>اقصّر الصمت.<br><span>لا تقطع الكلام.</span></h1>
+  <p class="sub">برنامج مجاني لويندوز يحذف الفراغات الزائدة من تسجيلاتك الصوتية والمرئية ويحسّن جودة الصوت، مع الإبقاء على وقفات طبيعية بين الجمل حتى لا تلتصق الكلمات ببعضها أو يضيع حرف من نهاية كلمة. مصمم بعناية للغة العربية.</p>
+  <div class="cta">
+    <a class="btn pri" data-dl href="#">⬇ تحميل لويندوز (EXE)</a>
+    <a class="btn" data-gh href="#">الكود على GitHub</a>
+  </div>
+  <p class="meta">ويندوز 10 و11 · بدون تثبيت · مفتوح المصدر · <span id="ver"></span></p>
+  <div class="wavebar" id="wb" aria-hidden="true"></div>
+</div></header>
+
+<section id="demo"><div class="wrap">
+  <span class="tag">تجربة حيّة</span>
+  <h2>جرّب بنفسك: ماذا يفعل البرنامج بتسجيل؟</h2>
+  <p class="lead">اختر نمطاً وشاهد كيف يُعاد ترتيب الوقفات في تسجيل افتراضي. الأرقام تُحسب بنفس قاعدة البرنامج الحقيقية.</p>
+  <div class="demo">
+    <div class="chips" id="chips"></div>
+    <div class="legend"><span><b style="background:var(--acc)"></b>كلام</span><span><b style="background:var(--card);border:1px dashed var(--line)"></b>صمت قصير (لم يُمسّ)</span><span><b style="background:color-mix(in srgb,var(--amber) 35%,transparent);border:1px solid var(--amber)"></b>صمت طويل (قُصِّر)</span></div>
+    <div class="row"><label>قبل</label><div class="track" id="tb"></div></div>
+    <div class="row"><label>بعد</label><div class="track" id="ta"></div></div>
+    <div class="stats">
+      <div class="stat"><b id="sb">—</b><small>قبل</small></div>
+      <div class="stat"><b id="sa">—</b><small>بعد</small></div>
+      <div class="stat hi"><b id="ss">—</b><small>الموفَّر</small></div>
+    </div>
+    <p class="note">لاحظ: الصمت القصير بين الكلمات لم يُمسّ، والصمت الطويل لم يُحذف بالكامل بل تقلّص إلى وقفة تتناسب مع طوله.</p>
+    <div style="margin-top:16px"><button class="btn sm" id="reset">↺ إرجاع الأصل</button></div>
+  </div>
+</div></section>
+
+<section id="features" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="tag">المزايا</span>
+  <h2>صُمّم لمن يكره الصوت المقطّع</h2>
+  <p class="lead">معظم أدوات قص الصمت تقطع بحدّة. هنا كل قرار يحمي الكلام أولاً.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">⏸</div><h3>وقفات تتناسب مع الأصل</h3><p>الصمت الأقصر من حدّ معيّن يُترك كما هو، والأطول يُقصَّر نسبياً، فيبقى فرق بين وقفة الفاصلة ونهاية الجملة.</p></div>
+    <div class="card"><div class="ic">🎯</div><h3>كشف الكلام على الصوت الأصلي</h3><p>الكشف يتم قبل تقليل الضوضاء، فلا تضيع الحروف الهوائية الخافتة مثل «ه» و«ف» و«س».</p></div>
+    <div class="card"><div class="ic">🎞</div><h3>فيديو لا يفقد فريماً</h3><p>القص يتم على حدود الفريمات بمعدل ثابت، فيبقى الصوت والصورة متزامنَين حتى آخر الفيديو، مع تسريع بكرت الشاشة إن وُجد.</p></div>
+    <div class="card"><div class="ic">⚡</div><h3>أسرع من التسجيل بكثير</h3><p>تقليل الضوضاء يُطبَّق على الأجزاء المحتفظ بها فقط وبمعالجة متوازية، فتُعالج عشر دقائق صوت في ثوانٍ معدودة.</p></div>
+    <div class="card"><div class="ic">🎚</div><h3>جودة صوت احترافية</h3><p>ضغط معتدل، ومعايرة شدة صوت حقيقية بمعيار LUFS (يوتيوب -14 / بودكاست -16)، وحدّ أقصى بلا تشويه.</p></div>
+    <div class="card"><div class="ic">🔍</div><h3>تعرف ما حُذف تماماً</h3><p>رسم للموجة يعرض الأماكن المحذوفة قبل الحفظ، وملف Labels لبرنامج Audacity للمراجعة، وتحذيرات ذكية.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <span class="tag">كيف يعمل</span>
+  <h2>ثلاث خطوات</h2>
+  <p class="lead">لا تثبيت ولا إعدادات معقدة.</p>
+  <div class="steps">
+    <div class="step"><h3>أضف ملفاتك</h3><p>اسحب صوتاً أو فيديو (MP3, WAV, MP4, MKV…) إلى النافذة، ويمكنك إضافة عدة ملفات دفعة واحدة.</p></div>
+    <div class="step"><h3>اختر نمطاً وراجع</h3><p>اضغط «تحليل» لترى الأماكن المحذوفة على الموجة، واستمع للنتيجة قبل الحفظ.</p></div>
+    <div class="step"><h3>احفظ</h3><p>الصوت المحسّن، وإن شئت الفيديو المقصوص بنفس المواضع، بجوار الملف الأصلي.</p></div>
+  </div>
+</div></section>
+
+<section id="presets" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="tag">الأنماط</span>
+  <h2>أنماط جاهزة</h2>
+  <p class="lead">اختر الأقرب لمحتواك ثم عدّل السلايدرز إن أردت.</p>
+  <div class="tw"><table>
+    <thead><tr><th>النمط</th><th>أنسب لـ</th><th>أقصر صمت يُقصَّر</th><th>الوقفة المتروكة</th></tr></thead>
+    <tbody>
+      <tr><td class="rec">متوازن (موصى به)</td><td>معظم الاستخدامات</td><td>0.3 ث</td><td>0.2 – 0.5 ث</td></tr>
+      <tr><td>يوتيوب سريع</td><td>مقاطع حيوية وسريعة الإيقاع</td><td>0.25 ث</td><td>0.13 – 0.3 ث</td></tr>
+      <tr><td>بودكاست طبيعي</td><td>حوارات بإيقاع مريح</td><td>0.45 ث</td><td>0.3 – 0.7 ث</td></tr>
+      <tr><td>حذر جداً</td><td>إلقاء بطيء أو تلاوة</td><td>0.6 ث</td><td>0.4 – 0.9 ث</td></tr>
+      <tr><td>تنضيف فقط</td><td>تحسين الصوت بلا أي قص</td><td colspan="2">لا قص</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section id="guide"><div class="wrap">
+  <span class="tag">التعليمات</span>
+  <h2>دليل الاستخدام السريع</h2>
+  <p class="lead">كل ما تحتاجه لتبدأ خلال دقيقة.</p>
+  <div class="guide">
+    <div class="card"><h3>التشغيل لأول مرة</h3>
+      <ul><li>حمّل <code>SpeechGuard.exe</code> من صفحة الإصدارات وشغّله مباشرة، فلا حاجة للتثبيت.</li>
+      <li>إن ظهرت شاشة «Windows protected your PC»: اضغط <b>More info</b> ثم <b>Run anyway</b> (البرنامج غير موقَّع رقمياً).</li>
+      <li>اسحب ملفاتك إلى النافذة أو اضغط <code>Ctrl+O</code>.</li></ul></div>
+    <div class="card"><h3>نصائح للحصول على أفضل نتيجة</h3>
+      <ul><li>ابدأ بنمط «متوازن»، وإن بدا لك القص حاداً فانتقل إلى «بودكاست طبيعي» أو «حذر جداً».</li>
+      <li>خفّض «الحساسية» (قيمة سالبة) إن كان صوتك خافتاً أو تهمس.</li>
+      <li>أبقِ «Safe Speech Mode» مفعّلاً؛ فهو يمنع الإعدادات التي تقصّ أطراف الكلمات.</li>
+      <li>راجع الأماكن الحمراء على الموجة قبل الحفظ، أو افتح ملف Labels في Audacity.</li></ul></div>
+    <div class="card"><h3>قص الفيديو</h3>
+      <ul><li>من تبويب «الإخراج» فعّل «لو الملف فيديو: اقصه كمان».</li>
+      <li>يُحفظ ملف MP4 بجوار الأصلي، بالصوت المحسّن نفسه.</li>
+      <li>إن وُجد كرت NVIDIA/Intel/AMD يُستخدم تلقائياً للتسريع.</li></ul></div>
+    <div class="card"><h3>سطر الأوامر (اختياري)</h3>
+<pre>SpeechGuard.exe in.mp4 --video --outdir out
+SpeechGuard.exe a.wav b.mp3 --preset "بودكاست طبيعي"
+SpeechGuard.exe in.wav --dry-run   # تحليل فقط
+SpeechGuard.exe --list-presets</pre></div>
+  </div>
+</div></section>
+
+<section id="faq" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap" style="max-width:860px">
+  <span class="tag">أسئلة شائعة</span>
+  <h2>أسئلة يسألها الجميع</h2>
+  <p class="lead">لم تجد إجابتك؟ افتح سؤالاً في صفحة <a data-issues href="#">Issues</a>.</p>
+  <details><summary>هل البرنامج مجاني فعلاً؟</summary><div>نعم، مجاني بالكامل ومفتوح المصدر بترخيص MIT، بلا إعلانات ولا حسابات ولا علامة مائية.</div></details>
+  <details><summary>هل أحتاج إلى تثبيت شيء؟</summary><div>لا. ملف واحد <code>SpeechGuard.exe</code> يعمل مباشرة، وأداة ffmpeg اللازمة لـ MP3 والفيديو مضمّنة بداخله.</div></details>
+  <details><summary>هل ترفع ملفاتي إلى الإنترنت؟</summary><div>أبداً. كل المعالجة تتم على جهازك، والبرنامج لا يتصل بأي خادم.</div></details>
+  <details><summary>يظهر تحذير «Windows protected your PC» أو يحذّر منه مضاد الفيروسات، فهل هو آمن؟</summary><div>البرنامج غير موقَّع رقمياً (التوقيع مكلف)، وبرامج بايثون المحزَّمة بـ PyInstaller تثير أحياناً إنذارات كاذبة. الكود كله مفتوح للمراجعة، والإصدار يُبنى تلقائياً على GitHub Actions من الكود نفسه، ويُنشر بجانبه ملف SHA-256 للتحقق. اضغط <b>More info ← Run anyway</b>، أو ابنِه بنفسك من المصدر.</div></details>
+  <details><summary>كيف يتجنّب البرنامج قطع الكلام أو التصاق الكلمات؟</summary><div>أربع حمايات: (1) الكشف يتم على الصوت الأصلي قبل أي تنظيف. (2) أي صمت أقصر من الحد المحدد لا يُلمس إطلاقاً. (3) الصمت الطويل يُقصَّر إلى وقفة لا تقل عن الحد الأدنى للنمط. (4) هوامش أمان قبل الكلام وبعده، ودمج متدرّج (Crossfade) داخل الصمت فقط فلا تُسمع أي «نقرة».</div></details>
+  <details><summary>هل يقص الفيديو بدون أن يختلّ التزامن؟</summary><div>نعم. تُحوَّل حدود القص إلى فريمات كاملة ويُعاد ترقيم الفيديو بمعدل ثابت، فلا يُفقد فريم ولا يتكرر، ويتطابق طول الصوت مع طول الصورة. يُعاد ترميز الفيديو (لا يمكن القص الدقيق بدونه)، وتُستخدم بطاقة الرسوم إن توفرت لتسريعه.</div></details>
+  <details><summary>ما الصيغ المدعومة؟</summary><div>صوت: WAV, MP3, FLAC, M4A, OGG, OPUS, AAC, WMA. فيديو: MP4, MKV, MOV, AVI, WEBM, FLV, M4V. الحفظ بصيغ WAV (16/24/32) وFLAC وMP3.</div></details>
+  <details><summary>هل يعمل مع لغات غير العربية؟</summary><div>نعم، الكشف يعتمد على طاقة الصوت لا على اللغة، فيصلح للإنجليزية وغيرها. لكن الإعدادات الافتراضية مضبوطة بعناية لحروف العربية الهوائية ونهايات الكلمات.</div></details>
+  <details><summary>كم يستغرق وقت المعالجة؟</summary><div>الصوت أسرع بكثير من مدته: عشر دقائق تُعالج في ثوانٍ على جهاز عادي. قص الفيديو أبطأ لأنه يعيد الترميز، ويتسارع بكثير مع كرت الشاشة.</div></details>
+  <details><summary>الصوت ما زال يبدو «مضغوطاً» أو الوقفات كثيرة، ماذا أفعل؟</summary><div>جرّب نمط «بودكاست طبيعي» أو «حذر جداً»، أو ارفع «أقصر وقفة بتتساب». وإن أردت تنظيفاً فقط فاختر «تنضيف فقط (من غير قص)».</div></details>
+  <details><summary>هل توجد نسخة لماك أو لينكس؟</summary><div>ملف EXE لويندوز فقط. أما الكود فيعمل على أي نظام بتشغيل <code>python speechguard.py</code> بعد تثبيت المتطلبات.</div></details>
+  <details><summary>كيف أساهم أو أبلّغ عن مشكلة؟</summary><div>افتح Issue على GitHub مع وصف المشكلة (ويفضَّل إرفاق التقرير JSON من تبويب الإخراج)، أو أرسل Pull Request. التفاصيل في ملف CONTRIBUTING.</div></details>
+</div></section>
+
+<section><div class="wrap"><div class="cta-end">
+  <h2>حمّل حارس الكلام</h2>
+  <p class="lead" style="margin:0 auto 24px">مجاني، خفيف، ويعمل دون إنترنت.</p>
+  <div class="cta"><a class="btn pri" data-dl href="#">⬇ تحميل لويندوز (EXE)</a><a class="btn" data-releases href="#">كل الإصدارات</a></div>
+  <p class="meta">ويندوز 10 و11 · بدون تثبيت · مفتوح المصدر</p>
+</div></div></section>
+
+<footer><div class="wrap">
+  <span>© حارس الكلام | SpeechGuard — ترخيص MIT</span>
+  <span><a data-gh href="#">GitHub</a> · <a data-issues href="#">الإبلاغ عن مشكلة</a> · <a data-releases href="#">الإصدارات</a></span>
+</div></footer>
+
+<script>
+// ——— ربط الروابط تلقائياً بمستودع GitHub (يعمل على github.io، وإلا عدّل OWNER و REPO) ———
+const CFG={owner:"solsticedevcontact-hub",repo:"SpeechGuard-"};
+(function(){const h=location.hostname;if(h.endsWith(".github.io")){CFG.owner=h.split(".")[0];const p=location.pathname.split("/")[1];if(p)CFG.repo=p}
+const base=`https://github.com/${CFG.owner}/${CFG.repo}`;
+const set=(sel,url)=>document.querySelectorAll(sel).forEach(a=>a.href=url);
+set("[data-gh]",base);set("[data-dl]",base+"/releases/latest/download/SpeechGuard.exe");
+set("[data-releases]",base+"/releases/latest");set("[data-issues]",base+"/issues");
+if(CFG.owner!=="OWNER")fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/releases/latest`).then(r=>r.ok?r.json():null).then(j=>{
+ if(!j)return;const a=(j.assets||[]).find(x=>x.name==="SpeechGuard.exe");
+ document.getElementById("ver").textContent="الإصدار "+j.tag_name+(a?" · "+(a.size/1048576).toFixed(0)+" MB":"")}).catch(()=>{})})();
+
+// ——— موجة الواجهة ———
+(function(){const wb=document.getElementById("wb");const h=[10,24,40,56,34,50,22,8,"g","g","g",18,44,60,38,16,"g","g",30,52,26];
+wb.innerHTML=h.map((v,i)=>v==="g"?'<i class="g"></i>':`<i style="height:${v}px;animation-delay:${(i%7)*.12}s"></i>`).join("")})();
+
+// ——— تجربة حيّة: نفس قاعدة المحرك (الوقفات المتناسبة) ———
+const SEQ=[["g",.6],["s",1.0],["g",.14],["s",.8],["g",.95],["s",1.15],["g",.2],["s",.7],["g",1.75],["s",.8],["g",.1],["s",.65],["g",1.1],["s",.85],["g",.22],["s",.55],["g",.84]];
+const PRE={"متوازن":{T:.3,a:.2,b:.5},"يوتيوب سريع":{T:.25,a:.13,b:.3},"بودكاست طبيعي":{T:.45,a:.3,b:.7},"حذر جداً":{T:.6,a:.4,b:.9},"تنضيف فقط":null};
+const FULL=2.5,LEAD=.15,TAIL=.35;
+function pause(g,P){const t=Math.min(1,Math.max(0,(g-P.T)/(FULL-P.T)));return P.a+(P.b-P.a)*(1-(1-t)*(1-t))}
+function calc(P){return SEQ.map(([k,d],i)=>{if(k==="s")return{k:"s",d,n:d};
+ if(!P)return{k:"g",d,n:d};
+ if(i===0){const n=Math.min(d,LEAD);return{k:n<d?"k":"g",d,n}}
+ if(i===SEQ.length-1){const n=Math.min(d,TAIL);return{k:n<d?"k":"g",d,n}}
+ if(d<P.T)return{k:"g",d,n:d};const n=Math.min(d,pause(d,P));return{k:n<d-.04?"k":"g",d,n}})}
+const tb=document.getElementById("tb"),ta=document.getElementById("ta");
+const tot=SEQ.reduce((s,x)=>s+x[1],0);
+tb.innerHTML=SEQ.map(([k,d])=>`<div class="seg ${k}" style="width:${d/tot*100}%"></div>`).join("");
+ta.innerHTML=SEQ.map(([k,d])=>`<div class="seg ${k}" style="width:${d/tot*100}%"></div>`).join("");
+const f1=x=>x.toFixed(1)+" ث";
+function show(P){const r=calc(P);let nn=0;
+ [...ta.children].forEach((el,i)=>{el.style.width=(r[i].n/tot*100)+"%";el.className="seg "+r[i].k;nn+=r[i].n});
+ document.getElementById("sb").textContent=f1(tot);document.getElementById("sa").textContent=f1(nn);
+ document.getElementById("ss").textContent=Math.round((1-nn/tot)*100)+"%"}
+const chips=document.getElementById("chips");let cur="متوازن";
+chips.innerHTML=Object.keys(PRE).map(k=>`<button class="chip${k===cur?" on":""}" data-k="${k}">${k}</button>`).join("");
+chips.onclick=e=>{const k=e.target.dataset.k;if(!k)return;cur=k;[...chips.children].forEach(c=>c.classList.toggle("on",c.dataset.k===k));show(PRE[k])};
+document.getElementById("reset").onclick=()=>{[...chips.children].forEach(c=>c.classList.remove("on"));show(null)};
+show(PRE[cur]);
+</script>
+</body>
+</html>

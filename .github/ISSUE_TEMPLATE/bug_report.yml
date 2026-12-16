@@ -1,0 +1,31 @@
+name: 🐞 الإبلاغ عن مشكلة
+description: الصوت اتقطع؟ كلمة ضاعت؟ الفيديو فقد التزامن؟ قولنا.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: إيه اللي حصل؟
+      description: اشرح المشكلة، وفي أنهي وقت من التسجيل (مثلاً عند 01:23).
+    validations: { required: true }
+  - type: dropdown
+    id: preset
+    attributes:
+      label: النمط المستخدم
+      options: [متوازن, يوتيوب سريع, بودكاست طبيعي, حذر جداً, تنضيف فقط, معدّل يدوياً]
+  - type: input
+    id: version
+    attributes:
+      label: إصدار البرنامج وويندوز
+      placeholder: "v2.1.0 / Windows 11"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: نوع الملف
+      options: [صوت WAV/FLAC, صوت MP3/M4A, فيديو]
+  - type: textarea
+    id: report
+    attributes:
+      label: تقرير JSON أو سطور اللوج
+      description: فعّل «تقرير JSON مفصّل» من تبويب الإخراج وألصق محتواه، أو انسخ سطور اللوج.
+      render: json
